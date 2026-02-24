@@ -1,0 +1,39 @@
+# Docker Compose สำหรับ Local Development
+# รัน: docker compose -f docker-compose.dev.yml up -d
+# หยุด: docker compose -f docker-compose.dev.yml down
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: material_calc_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: material_calc
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./server/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U appuser -d material_calc" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: material_calc_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5051:80"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    driver: local

@@ -1,0 +1,12 @@
+node_modules
+dist
+uploads
+.env
+.env.local
+.env.production
+.git
+.gitignore
+*.md
+docker-compose*.yml
+Dockerfile
+code.text
